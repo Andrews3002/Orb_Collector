@@ -1,5 +1,5 @@
 del *.class
 javac *.java
-java Main.java
+java GameApplication.java
 del *.class
 cls
