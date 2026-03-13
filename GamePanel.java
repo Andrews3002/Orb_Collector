@@ -5,8 +5,8 @@ import java.awt.Color;
 
 public class GamePanel extends JPanel {
 
-    public static final int WIDTH = 800;
-    public static final int HEIGHT = 600;
+    public static final int WIDTH = 500;
+    public static final int HEIGHT = 400;
 
     private GameLoop loop;
     private KeyHandler keyHandler;
@@ -32,7 +32,7 @@ public class GamePanel extends JPanel {
 
     public void update() {
 
-        player.update();
+        player.update(keyHandler);
 
     }
 
@@ -45,8 +45,7 @@ public class GamePanel extends JPanel {
     public void render(Graphics g) {
 
         g.setColor(Color.WHITE);
-        g.drawString("Game Running", 350, 300);
-
+    
         player.draw(g);
     }
 }
