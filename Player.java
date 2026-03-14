@@ -2,6 +2,7 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.io.IOException;
+import java.util.HashMap;
 
 public class Player {
 
@@ -58,7 +59,7 @@ public class Player {
         }
     }
 
-    public void update(KeyHandler key) {
+    public void update(GameWindow key) {
 
         movingUp = movingDown = movingLeft = movingRight = false;
 
