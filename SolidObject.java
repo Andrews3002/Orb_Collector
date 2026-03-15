@@ -11,12 +11,17 @@ public class SolidObject {
         this.height = height;
     }
 
-    // Check if a rectangle (player) intersects this solid object
     public boolean intersects(int px, int py, int pWidth, int pHeight) {
-        return px < x + width &&
-               px + pWidth > x &&
-               py < y + height &&
-               py + pHeight > py;
+
+        boolean playerLeftOfObject = px < x + width;
+        boolean playerRightOfObject = px + pWidth > x;
+        boolean playerBelowObject = py < y + height;
+        boolean playerAboveObject = py + pHeight-20 > y;
+
+        return playerLeftOfObject &&
+            playerRightOfObject &&
+            playerAboveObject &&
+            playerBelowObject;
     }
 
     public void draw(Graphics g, int bgX, int bgY) {

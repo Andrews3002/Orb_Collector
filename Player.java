@@ -24,6 +24,12 @@ public class Player {
 
     boolean movingUp, movingDown, movingLeft, movingRight;
 
+    int hitboxWidth = 36;
+    int hitboxHeight = 55;
+
+    int hitboxOffsetX = 30;
+    int hitboxOffsetY = 60;
+
     public Player() {
         loadSpriteSheets();
         loadFrames();

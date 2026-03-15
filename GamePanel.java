@@ -57,11 +57,35 @@ public class GamePanel extends JPanel implements Runnable {
 
         solids = new ArrayList<>();
 
-        // Example: 4 solid objects in world coordinates
-        solids.add(new SolidObject(100, 100, 50, 50));
-        solids.add(new SolidObject(400, 200, 100, 50));
-        solids.add(new SolidObject(700, 400, 60, 80));
-        solids.add(new SolidObject(300, 600, 120, 60));
+        solids.add(new SolidObject(150, 120, 100, 80));
+        solids.add(new SolidObject(420, 620, 110, 70));
+        solids.add(new SolidObject(780, 310, 120, 90));
+        solids.add(new SolidObject(1050, 900, 140, 70));
+        solids.add(new SolidObject(1320, 150, 100, 80));
+
+        solids.add(new SolidObject(1580, 540, 120, 100));
+        solids.add(new SolidObject(1820, 1030, 130, 70));
+        solids.add(new SolidObject(2100, 250, 110, 90));
+        solids.add(new SolidObject(2360, 780, 140, 80));
+        solids.add(new SolidObject(2600, 450, 120, 70));
+
+        solids.add(new SolidObject(2850, 1200, 150, 90));
+        solids.add(new SolidObject(3120, 320, 110, 80));
+        solids.add(new SolidObject(3360, 870, 120, 70));
+        solids.add(new SolidObject(3600, 140, 100, 90));
+        solids.add(new SolidObject(3880, 610, 130, 80));
+
+        solids.add(new SolidObject(4120, 980, 140, 100));
+        solids.add(new SolidObject(4380, 450, 110, 70));
+        solids.add(new SolidObject(4620, 1180, 150, 90));
+        solids.add(new SolidObject(4860, 300, 120, 80));
+        solids.add(new SolidObject(5050, 820, 100, 70));
+
+        solids.add(new SolidObject(900, 1500, 140, 90));
+        solids.add(new SolidObject(1900, 1650, 130, 80));
+        solids.add(new SolidObject(2750, 1700, 150, 100));
+        solids.add(new SolidObject(3550, 1550, 120, 80));
+        solids.add(new SolidObject(4450, 1650, 140, 90));
 
         player.x = 0;
         player.y = 0;
@@ -113,57 +137,75 @@ public class GamePanel extends JPanel implements Runnable {
         int playerHeight = 64 * 2;
 
         if(window.left || window.a) {
-            if (player.x > centerX){
-                player.x -= speed;
-                player.worldX -= speed;
-            }
-            else if (bgX == minBgX){
-                player.x -= speed;
-                if(player.x < 0) player.x = 0;
-                else player.worldX -= speed;
-            }
-            else{
-                bgX += speed;
-                player.worldX -= speed;
+
+            int nextWorldX = player.worldX - speed;
+            int nextWorldY = player.worldY;
+
+            if(!isColliding(nextWorldX, nextWorldY)) {
+
+                if (player.x > centerX){
+                    player.x -= speed;
+                    player.worldX -= speed;
+                }
+                else if (bgX == minBgX){
+                    player.x -= speed;
+                    if(player.x < 0) player.x = 0;
+                    else player.worldX -= speed;
+                }
+                else{
+                    bgX += speed;
+                    player.worldX -= speed;
+                }
             }
 
             System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
 
         if(window.right || window.d) {
+            int nextWorldX = player.worldX + speed;
+            int nextWorldY = player.worldY;
 
-            if(player.x < centerX) {
-                player.x += speed;
-                player.worldX += speed;
-            }
-            else if (bgX == maxBgX){
-                player.x += speed;
-                if(player.x + playerWidth > WIDTH)
-                    player.x = WIDTH - playerWidth;
-                else
+            if(!isColliding(nextWorldX, nextWorldY)) {
+                if(player.x < centerX) {
+                    player.x += speed;
                     player.worldX += speed;
-            }
-            else{
-                bgX -= speed;
-                player.worldX += speed;
+                }
+                else if (bgX == maxBgX){
+                    player.x += speed;
+                    if(player.x + playerWidth > WIDTH)
+                        player.x = WIDTH - playerWidth;
+                    else
+                        player.worldX += speed;
+                }
+                else{
+                    bgX -= speed;
+                    player.worldX += speed;
+                }
+
             }
 
             System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
 
         if(window.up || window.w) {
-            if (player.y > centerY){
-                player.y -= speed;
-                player.worldY -= speed;
-            }
-            else if (bgY == maxBgY){
-                player.y -= speed;
-                if(player.y < 0) player.y = 0;
-                else player.worldY -= speed;
-            }
-            else{
-                bgY += speed;
-                player.worldY -= speed;
+
+            int nextWorldX = player.worldX;
+            int nextWorldY = player.worldY - speed;
+
+            if(!isColliding(nextWorldX, nextWorldY)) {
+                if (player.y > centerY){
+                    player.y -= speed;
+                    player.worldY -= speed;
+                }
+                else if (bgY == maxBgY){
+                    player.y -= speed;
+                    if(player.y < 0) player.y = 0;
+                    else player.worldY -= speed;
+                }
+                else{
+                    bgY += speed;
+                    player.worldY -= speed;
+                }
             }
 
             System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
@@ -171,20 +213,25 @@ public class GamePanel extends JPanel implements Runnable {
 
         if(window.down || window.s) {
 
-            if(player.y < centerY) {
-                player.y += speed;
-                player.worldY += speed;
-            }
-            else if(bgY == minBgY) {
-                player.y += speed;
-                if(player.y + playerHeight > HEIGHT)
-                    player.y = HEIGHT - playerHeight;     
-                else
-                    player.worldY += speed;        
-            }
-            else {
-                bgY -= speed;
-                player.worldY += speed;
+            int nextWorldX = player.worldX;
+            int nextWorldY = player.worldY + speed;
+
+            if(!isColliding(nextWorldX, nextWorldY)) {
+                if(player.y < centerY) {
+                    player.y += speed;
+                    player.worldY += speed;
+                }
+                else if(bgY == minBgY) {
+                    player.y += speed;
+                    if(player.y + playerHeight > HEIGHT)
+                        player.y = HEIGHT - playerHeight;     
+                    else
+                        player.worldY += speed;        
+                }
+                else {
+                    bgY -= speed;
+                    player.worldY += speed;
+                }
             }
 
             System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
@@ -212,5 +259,22 @@ public class GamePanel extends JPanel implements Runnable {
         bufferGraphics.dispose(); // free resources
 
         g.drawImage(buffer, 0, 0, null);
+    }
+
+    public boolean isColliding(int nextX, int nextY) {
+
+        int playerWidth = player.hitboxWidth;
+        int playerHeight = player.hitboxHeight;
+
+        int px = nextX + player.hitboxOffsetX;
+        int py = nextY + player.hitboxOffsetY;
+
+        for(SolidObject s : solids) {
+            if(s.intersects(px, py, playerWidth, playerHeight)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
