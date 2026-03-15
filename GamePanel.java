@@ -5,6 +5,8 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.awt.Color;
 
 public class GamePanel extends JPanel implements Runnable {
 
@@ -37,6 +39,8 @@ public class GamePanel extends JPanel implements Runnable {
 
     Player player;
 
+    ArrayList<SolidObject> solids;
+
     public GamePanel(GameWindow window) {
         this.window = window;
 
@@ -50,6 +54,14 @@ public class GamePanel extends JPanel implements Runnable {
         addKeyListener(window);
 
         player = new Player();
+
+        solids = new ArrayList<>();
+
+        // Example: 4 solid objects in world coordinates
+        solids.add(new SolidObject(100, 100, 50, 50));
+        solids.add(new SolidObject(400, 200, 100, 50));
+        solids.add(new SolidObject(700, 400, 60, 80));
+        solids.add(new SolidObject(300, 600, 120, 60));
 
         player.x = centerX;
         player.y = centerX;
@@ -170,6 +182,9 @@ public class GamePanel extends JPanel implements Runnable {
 
         bufferGraphics.clearRect(0, 0, WIDTH, HEIGHT);
         bufferGraphics.drawImage(background, bgX, bgY, null);
+        for(SolidObject s : solids) {
+            s.draw(bufferGraphics, bgX, bgY);
+        }
         player.draw(bufferGraphics);
 
         bufferGraphics.dispose(); // free resources
