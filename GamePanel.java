@@ -11,6 +11,9 @@ public class GamePanel extends JPanel implements Runnable {
     public static final int WIDTH = 500;
     public static final int HEIGHT = 500;
 
+    BufferedImage buffer;
+    Graphics bufferGraphics;
+
     private Thread thread;
     private boolean running;
 
@@ -38,7 +41,10 @@ public class GamePanel extends JPanel implements Runnable {
         this.window = window;
 
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
-        // setBackground(Color.BLACK);
+
+        buffer = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_ARGB);
+        bufferGraphics = buffer.getGraphics();
+
         setFocusable(true);
 
         addKeyListener(window);
@@ -160,9 +166,14 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     public void render(Graphics g) {
+        Graphics bufferGraphics = buffer.getGraphics();
 
-        g.drawImage(background, bgX, bgY, null);
-    
-        player.draw(g);
+        bufferGraphics.clearRect(0, 0, WIDTH, HEIGHT);
+        bufferGraphics.drawImage(background, bgX, bgY, null);
+        player.draw(bufferGraphics);
+
+        bufferGraphics.dispose(); // free resources
+
+        g.drawImage(buffer, 0, 0, null);
     }
 }
