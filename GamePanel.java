@@ -40,6 +40,9 @@ public class GamePanel extends JPanel implements Runnable {
     Player player;
 
     ArrayList<SolidObject> solids;
+    ArrayList<Collectable> collectables;
+
+    int score = 0;
 
     public GamePanel(GameWindow window) {
         this.window = window;
@@ -86,6 +89,48 @@ public class GamePanel extends JPanel implements Runnable {
         solids.add(new SolidObject(2750, 1700, 150, 100));
         solids.add(new SolidObject(3550, 1550, 120, 80));
         solids.add(new SolidObject(4450, 1650, 140, 90));
+
+        collectables = new ArrayList<>();
+
+        int mapWidth = 5120;
+        int mapHeight = 2000;
+
+        int cols = 5;
+        int rows = 4;
+
+        int cellWidth = mapWidth / cols;
+        int cellHeight = mapHeight / rows;
+
+        for(int r = 0; r < rows; r++) {
+
+            for(int c = 0; c < cols; c++) {
+
+                boolean placed = false;
+
+                while(!placed) {
+
+                    int x = c * cellWidth + (int)(Math.random() * (cellWidth - 200));
+                    int y = r * cellHeight + (int)(Math.random() * (cellHeight - 200));
+
+                    Collectable newCollectable = new Collectable(x, y);
+
+                    boolean intersectsSolid = false;
+
+                    for(SolidObject s : solids) {
+
+                        if(newCollectable.intersects(s.x, s.y, s.width, s.height)) {
+                            intersectsSolid = true;
+                            break;
+                        }
+                    }
+
+                    if(!intersectsSolid) {
+                        collectables.add(newCollectable);
+                        placed = true;
+                    }
+                }
+            }
+        }
 
         player.x = 0;
         player.y = 0;
@@ -237,8 +282,31 @@ public class GamePanel extends JPanel implements Runnable {
             System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
 
+        int px = player.worldX + player.hitboxOffsetX;
+        int py = player.worldY + player.hitboxOffsetY;
+
+        for(Collectable c : collectables) {
+
+            if(!c.collected) {
+
+                if(c.intersects(px, py, player.hitboxWidth, player.hitboxHeight)) {
+
+                    c.collected = true;
+                    score++;
+
+                    System.out.println("Score: " + score);
+                }
+            }
+        }
+
         player.update(window);
+
+        for(Collectable c : collectables) {
+            c.update();
+        }
     }
+
+    
 
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -251,9 +319,15 @@ public class GamePanel extends JPanel implements Runnable {
 
         bufferGraphics.clearRect(0, 0, WIDTH, HEIGHT);
         bufferGraphics.drawImage(background, bgX, bgY, null);
+
         for(SolidObject s : solids) {
             s.draw(bufferGraphics, bgX, bgY);
         }
+
+        for(Collectable c : collectables) {
+            c.draw(bufferGraphics, bgX, bgY);
+        }
+
         player.draw(bufferGraphics);
 
         bufferGraphics.dispose(); // free resources
