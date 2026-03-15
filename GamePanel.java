@@ -28,8 +28,8 @@ public class GamePanel extends JPanel implements Runnable {
     int centerX = (WIDTH / 2)-50;
     int centerY = (HEIGHT / 2)-70;
 
-    int bgX = -HEIGHT * 2;
-    int bgY = -WIDTH * 2;
+    int bgX = 0;
+    int bgY = 0;
 
     int minBgX = 0;
     int maxBgX;
@@ -63,8 +63,8 @@ public class GamePanel extends JPanel implements Runnable {
         solids.add(new SolidObject(700, 400, 60, 80));
         solids.add(new SolidObject(300, 600, 120, 60));
 
-        player.x = centerX;
-        player.y = centerX;
+        player.x = 0;
+        player.y = 0;
 
         try {
             background = ImageIO.read(new File("background.jpg"));
@@ -115,57 +115,79 @@ public class GamePanel extends JPanel implements Runnable {
         if(window.left || window.a) {
             if (player.x > centerX){
                 player.x -= speed;
+                player.worldX -= speed;
             }
             else if (bgX == minBgX){
                 player.x -= speed;
-                if(player.x < 0) player.x = -30;
+                if(player.x < 0) player.x = 0;
+                else player.worldX -= speed;
             }
             else{
                 bgX += speed;
+                player.worldX -= speed;
             }
+
+            System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
 
         if(window.right || window.d) {
 
             if(player.x < centerX) {
                 player.x += speed;
+                player.worldX += speed;
             }
             else if (bgX == maxBgX){
                 player.x += speed;
                 if(player.x + playerWidth > WIDTH)
-                    player.x = WIDTH - 65;
+                    player.x = WIDTH - playerWidth;
+                else
+                    player.worldX += speed;
             }
             else{
                 bgX -= speed;
+                player.worldX += speed;
             }
+
+            System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
 
         if(window.up || window.w) {
             if (player.y > centerY){
                 player.y -= speed;
+                player.worldY -= speed;
             }
             else if (bgY == maxBgY){
                 player.y -= speed;
-                if(player.y < 0) player.y = -40;
+                if(player.y < 0) player.y = 0;
+                else player.worldY -= speed;
             }
             else{
                 bgY += speed;
+                player.worldY -= speed;
             }
+
+            System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
 
         if(window.down || window.s) {
 
             if(player.y < centerY) {
                 player.y += speed;
+                player.worldY += speed;
             }
             else if(bgY == minBgY) {
                 player.y += speed;
                 if(player.y + playerHeight > HEIGHT)
-                    player.y = HEIGHT - 85;             
+                    player.y = HEIGHT - playerHeight;     
+                else
+                    player.worldY += speed;        
             }
             else {
                 bgY -= speed;
+                player.worldY += speed;
             }
+
+            System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
 
         player.update(window);

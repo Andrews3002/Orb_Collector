@@ -5,8 +5,11 @@ import java.io.IOException;
 
 public class Player {
 
-    int x = GamePanel.WIDTH / 2;
-    int y = GamePanel.HEIGHT / 2;
+    int x;
+    int y;
+
+    int worldX = 0;
+    int worldY = 0;
 
     int speed = 4;
 
