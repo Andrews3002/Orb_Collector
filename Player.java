@@ -2,12 +2,13 @@ import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.io.IOException;
-import java.util.HashMap;
 
 public class Player {
 
-    int x = 200;
-    int y = 125;
+    int x = GamePanel.WIDTH / 2;
+    int y = GamePanel.HEIGHT / 2;
+
+    int speed = 4;
 
     BufferedImage spriteIdle, spriteUp, spriteDown, spriteLeft, spriteRight;
 
@@ -83,16 +84,15 @@ public class Player {
     }
 
     public void draw(Graphics g) {
-        int scale = 2;
-        int frameWidth = 48;
-        int frameHeight = 64;
+        int frameWidth = 48 * 2;
+        int frameHeight = 64 * 2;
 
         g.drawImage(
-            currentFrames[frameIndex], 
-            x, 
-            y, 
-            frameWidth * scale, 
-            frameHeight * scale, 
+            currentFrames[frameIndex],
+            x,
+            y,
+            frameWidth,
+            frameHeight,
             null
         );
     }

@@ -1,12 +1,15 @@
+import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 
 public class GamePanel extends JPanel implements Runnable {
 
     public static final int WIDTH = 500;
-    public static final int HEIGHT = 400;
+    public static final int HEIGHT = 500;
 
     private Thread thread;
     private boolean running;
@@ -15,20 +18,45 @@ public class GamePanel extends JPanel implements Runnable {
 
     private GameWindow window;
 
+    BufferedImage background;
+
+    int centerX = (WIDTH / 2)-50;
+    int centerY = (HEIGHT / 2)-70;
+
+    int bgX = -HEIGHT * 2;
+    int bgY = -WIDTH * 2;
+
+    int minBgX = 0;
+    int maxBgX;
+
+    int minBgY;
+    int maxBgY = 0;
+
     Player player;
 
     public GamePanel(GameWindow window) {
         this.window = window;
 
         setPreferredSize(new Dimension(WIDTH, HEIGHT));
-        setBackground(Color.BLACK);
+        // setBackground(Color.BLACK);
         setFocusable(true);
 
         addKeyListener(window);
 
         player = new Player();
-    }
 
+        player.x = centerX;
+        player.y = centerX;
+
+        try {
+            background = ImageIO.read(new File("background.jpg"));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        maxBgX = -background.getWidth() + WIDTH;
+        minBgY = -background.getHeight() + HEIGHT;
+    }
 
     public void startGame() {
         running = true;
@@ -61,9 +89,68 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     public void update() {
+        int speed = 5;
+
+        int playerWidth = 48 * 2;
+        int playerHeight = 64 * 2;
+
+        if(window.left || window.a) {
+            if (player.x > centerX){
+                player.x -= speed;
+            }
+            else if (bgX == minBgX){
+                player.x -= speed;
+                if(player.x < 0) player.x = -30;
+            }
+            else{
+                bgX += speed;
+            }
+        }
+
+        if(window.right || window.d) {
+
+            if(player.x < centerX) {
+                player.x += speed;
+            }
+            else if (bgX == maxBgX){
+                player.x += speed;
+                if(player.x + playerWidth > WIDTH)
+                    player.x = WIDTH - 65;
+            }
+            else{
+                bgX -= speed;
+            }
+        }
+
+        if(window.up || window.w) {
+            if (player.y > centerY){
+                player.y -= speed;
+            }
+            else if (bgY == maxBgY){
+                player.y -= speed;
+                if(player.y < 0) player.y = -40;
+            }
+            else{
+                bgY += speed;
+            }
+        }
+
+        if(window.down || window.s) {
+
+            if(player.y < centerY) {
+                player.y += speed;
+            }
+            else if(bgY == minBgY) {
+                player.y += speed;
+                if(player.y + playerHeight > HEIGHT)
+                    player.y = HEIGHT - 85;             
+            }
+            else {
+                bgY -= speed;
+            }
+        }
 
         player.update(window);
-
     }
 
     protected void paintComponent(Graphics g) {
@@ -74,7 +161,7 @@ public class GamePanel extends JPanel implements Runnable {
 
     public void render(Graphics g) {
 
-        g.setColor(Color.WHITE);
+        g.drawImage(background, bgX, bgY, null);
     
         player.draw(g);
     }
