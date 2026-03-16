@@ -58,6 +58,8 @@ public class GameWindow extends JFrame
         if(code == KeyEvent.VK_DOWN) down = true;
         if(code == KeyEvent.VK_LEFT) left = true;
         if(code == KeyEvent.VK_RIGHT) right = true;
+
+        if (code == KeyEvent.VK_ESCAPE) System.exit(0);
     }
 
 	public void keyReleased(KeyEvent e) {

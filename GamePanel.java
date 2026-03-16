@@ -51,6 +51,7 @@ public class GamePanel extends JPanel implements Runnable {
     public boolean effectFade = false;
     public boolean effectTint = false;
     public boolean effectGrayscale = false;
+    public boolean gameOver;
 
     public GamePanel(GameWindow window) {
         this.window = window;
@@ -192,6 +193,8 @@ public class GamePanel extends JPanel implements Runnable {
     }
 
     public void update() {
+        if (gameOver) return;
+
         int speed = 5;
 
         int playerWidth = 48 * 2;
@@ -326,6 +329,11 @@ public class GamePanel extends JPanel implements Runnable {
         for(Collectable c : collectables) {
             c.update();
         }
+
+        if (score >= 10 && !gameOver) {
+            gameOver = true;
+            effectGrayscale = true;
+        }
     }
 
     
@@ -342,21 +350,36 @@ public class GamePanel extends JPanel implements Runnable {
         bufferGraphics.clearRect(0, 0, WIDTH, HEIGHT);
         bufferGraphics.drawImage(background, bgX, bgY, null);
 
-        for(SolidObject s : solids) {
-            s.draw(bufferGraphics, bgX, bgY);
-        }
-
-        for(Collectable c : collectables) {
-            c.draw(bufferGraphics, bgX, bgY);
-        }
+        for (SolidObject s : solids) s.draw(bufferGraphics, bgX, bgY);
+        for (Collectable c : collectables) c.draw(bufferGraphics, bgX, bgY);
 
         player.draw(bufferGraphics);
-
         drawHUD(bufferGraphics);
 
-        bufferGraphics.dispose(); // free resources
+        bufferGraphics.dispose();
 
-        g.drawImage(buffer, 0, 0, null);
+        if (gameOver) {
+            BufferedImage grayBuffer = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_ARGB);
+
+            java.awt.image.WritableRaster srcRaster = buffer.getRaster();
+            java.awt.image.WritableRaster grayRaster = grayBuffer.getRaster();
+
+            float[][] matrix = {
+                { 0.299f, 0.587f, 0.114f, 0 },  // R output: luminance weights
+                { 0.299f, 0.587f, 0.114f, 0 },  // G output: same weights
+                { 0.299f, 0.587f, 0.114f, 0 },  // B output: same weights
+                { 0,      0,      0,      1 }   // A output: preserve alpha
+            };
+
+            java.awt.image.BandCombineOp bandOp = new java.awt.image.BandCombineOp(matrix, null);
+            bandOp.filter(srcRaster, grayRaster);
+
+            g.drawImage(grayBuffer, 0, 0, null);
+            drawGameOverScreen(g);
+
+        } else {
+            g.drawImage(buffer, 0, 0, null);
+        }
     }
 
     public boolean isColliding(int nextX, int nextY) {
@@ -421,5 +444,38 @@ public class GamePanel extends JPanel implements Runnable {
 
         g2.setColor(active.isEmpty() ? new Color(150, 150, 150) : new Color(255, 140, 200));
         g2.drawString(effectStr, lineX, lineY);
+    }
+
+    private void drawGameOverScreen(Graphics g) {
+        java.awt.Graphics2D g2 = (java.awt.Graphics2D) g;
+
+        // Dark semi-transparent overlay
+        g2.setColor(new Color(0, 0, 0, 160));
+        g2.fillRect(0, 0, WIDTH, HEIGHT);
+
+        g2.setRenderingHint(
+            java.awt.RenderingHints.KEY_ANTIALIASING,
+            java.awt.RenderingHints.VALUE_ANTIALIAS_ON
+        );
+
+        // "GAME OVER" title
+        g2.setColor(new Color(220, 220, 220));
+        g2.setFont(new java.awt.Font("Monospaced", java.awt.Font.BOLD, 48));
+        java.awt.FontMetrics fm = g2.getFontMetrics();
+        String title = "GAME OVER";
+        int titleX = (WIDTH - fm.stringWidth(title)) / 2;
+        g2.drawString(title, titleX, HEIGHT / 2 - 30);
+
+        // Subtitle
+        g2.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 16));
+        fm = g2.getFontMetrics();
+        String sub = "All 10 collectables found!";
+        g2.setColor(new Color(170, 170, 170));
+        g2.drawString(sub, (WIDTH - fm.stringWidth(sub)) / 2, HEIGHT / 2 + 10);
+
+        // Exit prompt
+        String exit = "Press ESC to exit";
+        g2.setColor(new Color(120, 120, 120));
+        g2.drawString(exit, (WIDTH - fm.stringWidth(exit)) / 2, HEIGHT / 2 + 40);
     }
 }
