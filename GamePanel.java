@@ -23,6 +23,8 @@ public class GamePanel extends JPanel implements Runnable {
     private int frameCount = 0;
     private long fpsTimer = System.nanoTime();
 
+    private SoundManager soundManager;
+
     private final int FPS = 60;
 
     private GameWindow window;
@@ -152,6 +154,10 @@ public class GamePanel extends JPanel implements Runnable {
 
         maxBgX = -background.getWidth() + WIDTH;
         minBgY = -background.getHeight() + HEIGHT;
+
+        soundManager = SoundManager.getInstance();
+        soundManager.playClip("bgMusic", true);
+        // soundManager.setVolume("bgMusic", 0.5f);
     }
 
     public void startGame() {
@@ -195,6 +201,9 @@ public class GamePanel extends JPanel implements Runnable {
     public void update() {
         if (gameOver) return;
 
+        boolean isMoving = false;
+        boolean isBlocked = false;
+
         int speed = 5;
 
         int playerWidth = 48 * 2;
@@ -205,6 +214,7 @@ public class GamePanel extends JPanel implements Runnable {
             int nextWorldY = player.worldY;
 
             if (!isColliding(nextWorldX, nextWorldY)) {
+                isMoving = true;
                 if (player.x > centerX) {
                     player.x -= speed;
                     player.worldX -= speed;
@@ -217,7 +227,11 @@ public class GamePanel extends JPanel implements Runnable {
                     player.worldX -= speed;
                 }
             } else {
-                if (!player.tinted) player.triggerTint();
+                isBlocked = true;
+                if (!player.tinted) {
+                    player.triggerTint();
+                    soundManager.playClip("collide", false); // 1 sec, no loop
+                }
             }
         }
 
@@ -226,6 +240,7 @@ public class GamePanel extends JPanel implements Runnable {
             int nextWorldY = player.worldY;
 
             if (!isColliding(nextWorldX, nextWorldY)) {
+                isMoving = true;
                 if (player.x < centerX) {
                     player.x += speed;
                     player.worldX += speed;
@@ -238,7 +253,11 @@ public class GamePanel extends JPanel implements Runnable {
                     player.worldX += speed;
                 }
             } else {
-                if (!player.tinted) player.triggerTint();
+                isBlocked = true;
+                if (!player.tinted) {
+                    player.triggerTint();
+                    soundManager.playClip("collide", false); // 1 sec, no loop
+                }
             }
         }
 
@@ -247,6 +266,7 @@ public class GamePanel extends JPanel implements Runnable {
             int nextWorldY = player.worldY - speed;
 
             if (!isColliding(nextWorldX, nextWorldY)) {
+                isMoving = true;
                 if (player.y > centerY) {
                     player.y -= speed;
                     player.worldY -= speed;
@@ -259,7 +279,11 @@ public class GamePanel extends JPanel implements Runnable {
                     player.worldY -= speed;
                 }
             } else {
-                if (!player.tinted) player.triggerTint();
+                isBlocked = true;
+                if (!player.tinted) {
+                    player.triggerTint();
+                    soundManager.playClip("collide", false); // 1 sec, no loop
+                }
             }
         }
 
@@ -268,6 +292,7 @@ public class GamePanel extends JPanel implements Runnable {
             int nextWorldY = player.worldY + speed;
 
             if (!isColliding(nextWorldX, nextWorldY)) {
+                isMoving = true;
                 if (player.y < centerY) {
                     player.y += speed;
                     player.worldY += speed;
@@ -280,8 +305,20 @@ public class GamePanel extends JPanel implements Runnable {
                     player.worldY += speed;
                 }
             } else {
-                if (!player.tinted) player.triggerTint();
+                isBlocked = true;
+                if (!player.tinted) {
+                    player.triggerTint();
+                    soundManager.playClip("collide", false); // 1 sec, no loop
+                }
             }
+        }
+
+        if (isMoving && !isBlocked) {
+            if (!soundManager.isPlaying("walk")) {
+                soundManager.playClip("walk", true);
+            }
+        } else {
+            soundManager.stopClip("walk");
         }
 
         // Remove the old separate solid collision loop — no longer needed
@@ -300,8 +337,7 @@ public class GamePanel extends JPanel implements Runnable {
                     c.collected = true;
                     c.fading = true;
                     score++;
-
-                    System.out.println("Score: " + score);
+                    soundManager.playClip("collect", false); // 1 sec, no loop
                 }
             }
 
@@ -319,6 +355,9 @@ public class GamePanel extends JPanel implements Runnable {
         if (score >= 10 && !gameOver) {
             gameOver = true;
             effectGrayscale = true;
+            soundManager.stopClip("bgMusic");
+            soundManager.stopClip("walk");
+            soundManager.playClip("gameOver", false); // 8 sec, no loop
         }
     }
 
