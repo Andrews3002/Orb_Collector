@@ -19,6 +19,10 @@ public class GamePanel extends JPanel implements Runnable {
     private Thread thread;
     private boolean running;
 
+    private int currentFPS = 0;
+    private int frameCount = 0;
+    private long fpsTimer = System.nanoTime();
+
     private final int FPS = 60;
 
     private GameWindow window;
@@ -43,6 +47,10 @@ public class GamePanel extends JPanel implements Runnable {
     ArrayList<Collectable> collectables;
 
     int score = 0;
+
+    public boolean effectFade = false;
+    public boolean effectTint = false;
+    public boolean effectGrayscale = false;
 
     public GamePanel(GameWindow window) {
         this.window = window;
@@ -161,6 +169,14 @@ public class GamePanel extends JPanel implements Runnable {
 
             update();
             repaint();
+
+            frameCount++;
+            long now = System.nanoTime();
+            if (now - fpsTimer >= 1_000_000_000L) {
+                currentFPS = frameCount;
+                frameCount = 0;
+                fpsTimer = now;
+            }
 
             long elapsed = System.nanoTime() - start;
             long wait = targetTime - elapsed;
@@ -285,6 +301,7 @@ public class GamePanel extends JPanel implements Runnable {
         int px = player.worldX + player.hitboxOffsetX;
         int py = player.worldY + player.hitboxOffsetY;
 
+        effectFade = false;
         for(Collectable c : collectables) {
 
             if(!c.collected) {
@@ -297,6 +314,10 @@ public class GamePanel extends JPanel implements Runnable {
 
                     System.out.println("Score: " + score);
                 }
+            }
+
+            if (c.fading && c.alpha > 0f) {
+                effectFade = true;
             }
         }
 
@@ -331,6 +352,8 @@ public class GamePanel extends JPanel implements Runnable {
 
         player.draw(bufferGraphics);
 
+        drawHUD(bufferGraphics);
+
         bufferGraphics.dispose(); // free resources
 
         g.drawImage(buffer, 0, 0, null);
@@ -351,5 +374,52 @@ public class GamePanel extends JPanel implements Runnable {
         }
 
         return false;
+    }
+
+    private void drawHUD(Graphics g) {
+        java.awt.Graphics2D g2 = (java.awt.Graphics2D) g;
+
+        // Semi-transparent dark background panel
+        int panelX = 8, panelY = 8, panelW = 210, panelH = 110;
+        g2.setColor(new Color(0, 0, 0, 160));
+        g2.fillRoundRect(panelX, panelY, panelW, panelH, 12, 12);
+
+        // Border
+        g2.setColor(new Color(255, 255, 255, 60));
+        g2.drawRoundRect(panelX, panelY, panelW, panelH, 12, 12);
+
+        g2.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
+
+        int lineX = panelX + 10;
+        int lineY = panelY + 18;
+        int lineSpacing = 18;
+
+        // FPS
+        g2.setColor(currentFPS >= 50 ? new Color(100, 255, 100) : new Color(255, 100, 100));
+        g2.drawString("FPS: " + currentFPS, lineX, lineY);
+        lineY += lineSpacing;
+
+        // World coordinates
+        g2.setColor(new Color(180, 220, 255));
+        g2.drawString("X: " + player.worldX + "  Y: " + player.worldY, lineX, lineY);
+        lineY += lineSpacing;
+
+        // Collectables: collected / total (max 10)
+        int totalToCollect = 10;
+        int remaining = Math.max(0, totalToCollect - score);
+        g2.setColor(new Color(255, 220, 100));
+        g2.drawString("Collected: " + Math.min(score, totalToCollect) + " / " + totalToCollect, lineX, lineY);
+        lineY += lineSpacing;
+
+        // Active effects
+        String effectStr = "Effects: ";
+        java.util.List<String> active = new java.util.ArrayList<>();
+        if (effectFade)      active.add("Fade");
+        if (effectTint)      active.add("Tint");
+        if (effectGrayscale) active.add("Grayscale");
+        effectStr += active.isEmpty() ? "None" : String.join(", ", active);
+
+        g2.setColor(active.isEmpty() ? new Color(150, 150, 150) : new Color(255, 140, 200));
+        g2.drawString(effectStr, lineX, lineY);
     }
 }
