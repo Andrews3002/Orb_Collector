@@ -115,20 +115,16 @@ public class GamePanel extends JPanel implements Runnable {
         for(int r = 0; r < rows; r++) {
 
             for(int c = 0; c < cols; c++) {
-
                 boolean placed = false;
 
                 while(!placed) {
-
                     int x = c * cellWidth + (int)(Math.random() * (cellWidth - 200));
                     int y = r * cellHeight + (int)(Math.random() * (cellHeight - 200));
 
                     Collectable newCollectable = new Collectable(x, y);
-
                     boolean intersectsSolid = false;
 
                     for(SolidObject s : solids) {
-
                         if(newCollectable.intersects(s.x, s.y, s.width, s.height)) {
                             intersectsSolid = true;
                             break;
@@ -230,7 +226,7 @@ public class GamePanel extends JPanel implements Runnable {
                 isBlocked = true;
                 if (!player.tinted) {
                     player.triggerTint();
-                    soundManager.playClip("collide", false); // 1 sec, no loop
+                    soundManager.playClip("collide", false);
                 }
             }
         }
@@ -256,7 +252,7 @@ public class GamePanel extends JPanel implements Runnable {
                 isBlocked = true;
                 if (!player.tinted) {
                     player.triggerTint();
-                    soundManager.playClip("collide", false); // 1 sec, no loop
+                    soundManager.playClip("collide", false);
                 }
             }
         }
@@ -282,7 +278,7 @@ public class GamePanel extends JPanel implements Runnable {
                 isBlocked = true;
                 if (!player.tinted) {
                     player.triggerTint();
-                    soundManager.playClip("collide", false); // 1 sec, no loop
+                    soundManager.playClip("collide", false);
                 }
             }
         }
@@ -308,7 +304,7 @@ public class GamePanel extends JPanel implements Runnable {
                 isBlocked = true;
                 if (!player.tinted) {
                     player.triggerTint();
-                    soundManager.playClip("collide", false); // 1 sec, no loop
+                    soundManager.playClip("collide", false);
                 }
             }
         }
@@ -321,7 +317,6 @@ public class GamePanel extends JPanel implements Runnable {
             soundManager.stopClip("walk");
         }
 
-        // Remove the old separate solid collision loop — no longer needed
         effectTint = player.tinted;
 
         int px = player.worldX + player.hitboxOffsetX;
@@ -337,7 +332,7 @@ public class GamePanel extends JPanel implements Runnable {
                     c.collected = true;
                     c.fading = true;
                     score++;
-                    soundManager.playClip("collect", false); // 1 sec, no loop
+                    soundManager.playClip("collect", false);
                 }
             }
 
@@ -357,11 +352,9 @@ public class GamePanel extends JPanel implements Runnable {
             effectGrayscale = true;
             soundManager.stopClip("bgMusic");
             soundManager.stopClip("walk");
-            soundManager.playClip("gameOver", false); // 8 sec, no loop
+            soundManager.playClip("gameOver", false);
         }
     }
-
-    
 
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -390,10 +383,10 @@ public class GamePanel extends JPanel implements Runnable {
             java.awt.image.WritableRaster grayRaster = grayBuffer.getRaster();
 
             float[][] matrix = {
-                { 0.299f, 0.587f, 0.114f, 0 },  // R output: luminance weights
-                { 0.299f, 0.587f, 0.114f, 0 },  // G output: same weights
-                { 0.299f, 0.587f, 0.114f, 0 },  // B output: same weights
-                { 0,      0,      0,      1 }   // A output: preserve alpha
+                { 0.299f, 0.587f, 0.114f, 0 },
+                { 0.299f, 0.587f, 0.114f, 0 },
+                { 0.299f, 0.587f, 0.114f, 0 },
+                { 0,      0,      0,      1 }
             };
 
             java.awt.image.BandCombineOp bandOp = new java.awt.image.BandCombineOp(matrix, null);
@@ -427,39 +420,30 @@ public class GamePanel extends JPanel implements Runnable {
     private void drawHUD(Graphics g) {
         java.awt.Graphics2D g2 = (java.awt.Graphics2D) g;
 
-        // Semi-transparent dark background panel
         int panelX = 8, panelY = 8, panelW = 210, panelH = 110;
         g2.setColor(new Color(0, 0, 0, 160));
         g2.fillRoundRect(panelX, panelY, panelW, panelH, 12, 12);
-
-        // Border
         g2.setColor(new Color(255, 255, 255, 60));
         g2.drawRoundRect(panelX, panelY, panelW, panelH, 12, 12);
-
         g2.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
 
         int lineX = panelX + 10;
         int lineY = panelY + 18;
         int lineSpacing = 18;
 
-        // FPS
         g2.setColor(currentFPS >= 50 ? new Color(100, 255, 100) : new Color(255, 100, 100));
         g2.drawString("FPS: " + currentFPS, lineX, lineY);
         lineY += lineSpacing;
 
-        // World coordinates
         g2.setColor(new Color(180, 220, 255));
         g2.drawString("X: " + player.worldX + "  Y: " + player.worldY, lineX, lineY);
         lineY += lineSpacing;
 
-        // Collectables: collected / total (max 10)
         int totalToCollect = 10;
-        int remaining = Math.max(0, totalToCollect - score);
         g2.setColor(new Color(255, 220, 100));
         g2.drawString("Collected: " + Math.min(score, totalToCollect) + " / " + totalToCollect, lineX, lineY);
         lineY += lineSpacing;
 
-        // Active effects
         String effectStr = "Effects: ";
         java.util.List<String> active = new java.util.ArrayList<>();
         if (effectFade)      active.add("Fade");
@@ -474,7 +458,6 @@ public class GamePanel extends JPanel implements Runnable {
     private void drawGameOverScreen(Graphics g) {
         java.awt.Graphics2D g2 = (java.awt.Graphics2D) g;
 
-        // Dark semi-transparent overlay
         g2.setColor(new Color(0, 0, 0, 160));
         g2.fillRect(0, 0, WIDTH, HEIGHT);
 
@@ -483,7 +466,6 @@ public class GamePanel extends JPanel implements Runnable {
             java.awt.RenderingHints.VALUE_ANTIALIAS_ON
         );
 
-        // "GAME OVER" title
         g2.setColor(new Color(220, 220, 220));
         g2.setFont(new java.awt.Font("Monospaced", java.awt.Font.BOLD, 48));
         java.awt.FontMetrics fm = g2.getFontMetrics();
@@ -491,14 +473,13 @@ public class GamePanel extends JPanel implements Runnable {
         int titleX = (WIDTH - fm.stringWidth(title)) / 2;
         g2.drawString(title, titleX, HEIGHT / 2 - 30);
 
-        // Subtitle
+
         g2.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 16));
         fm = g2.getFontMetrics();
         String sub = "All 10 collectables found!";
         g2.setColor(new Color(170, 170, 170));
         g2.drawString(sub, (WIDTH - fm.stringWidth(sub)) / 2, HEIGHT / 2 + 10);
 
-        // Exit prompt
         String exit = "Press ESC to exit";
         g2.setColor(new Color(120, 120, 120));
         g2.drawString(exit, (WIDTH - fm.stringWidth(exit)) / 2, HEIGHT / 2 + 40);

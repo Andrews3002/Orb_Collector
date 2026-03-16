@@ -5,7 +5,7 @@ import java.io.IOException;
 
 public class Collectable {
 
-    int x, y;   // world coordinates
+    int x, y;
 
     int width = 48;
     int height = 48;
@@ -88,7 +88,6 @@ public class Collectable {
         if(alpha <= 0f) return;
 
         java.awt.Graphics2D g2 = (java.awt.Graphics2D) g;
-
         java.awt.Composite original = g2.getComposite();
 
         g2.setComposite(
@@ -111,7 +110,6 @@ public class Collectable {
     }
 
     public boolean intersects(int px, int py, int pWidth, int pHeight) {
-
         boolean left = px < x + width;
         boolean right = px + pWidth > x;
         boolean above = py < y + height;

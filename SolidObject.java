@@ -25,8 +25,7 @@ public class SolidObject {
     }
 
     public void draw(Graphics g, int bgX, int bgY) {
-        // draw relative to background position
-        g.setColor(Color.RED); // or any color
+        g.setColor(Color.RED);
         g.fillRect(x + bgX, y + bgY, width, height);
     }
 }

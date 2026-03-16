@@ -1,5 +1,5 @@
-import javax.swing.*;			// need this for GUI objects
-import java.awt.*;			// need this for Layout Managers
+import javax.swing.*;			
+import java.awt.*;		
 import java.awt.event.*;
 import java.util.HashMap;
 
@@ -42,9 +42,6 @@ public class GameWindow extends JFrame
     public void actionPerformed(ActionEvent e) {
 	}
 
-
-	// implement methods in KeyListener interface
-
 	public void keyPressed(KeyEvent e) {
 
         int code = e.getKeyCode();
@@ -80,12 +77,8 @@ public class GameWindow extends JFrame
 	public void keyTyped(KeyEvent e) {
 	}
 
-
-	// implement methods in MouseListener interface
-
 	public void mouseClicked(MouseEvent e) {
 	}
-
 
 	public void mouseEntered(MouseEvent e) {
 	}

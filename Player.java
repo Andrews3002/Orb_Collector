@@ -32,7 +32,7 @@ public class Player {
 
     public boolean tinted = false;
     int tintTimer = 0;
-    final int TINT_DURATION = 30; // 30 frames = 0.5s at 60fps
+    final int TINT_DURATION = 30;
 
     public Player() {
         loadSpriteSheets();
@@ -132,15 +132,13 @@ public class Player {
                 int a = (pixel >> 24) & 0xFF;
                 int r = (pixel >> 16) & 0xFF;
                 int g = (pixel >>  8) & 0xFF;
-                int b = (pixel      ) & 0xFF;
+                int b = (pixel) & 0xFF;
 
-                // Skip fully transparent pixels
                 if (a == 0) {
                     tinted.setRGB(x, y, pixel);
                     continue;
                 }
 
-                // Boost red, suppress green and blue
                 r = Math.min(255, r + 120);
                 g = (int)(g * 0.4f);
                 b = (int)(b * 0.4f);
