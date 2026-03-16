@@ -30,6 +30,10 @@ public class Player {
     int hitboxOffsetX = 30;
     int hitboxOffsetY = 60;
 
+    public boolean tinted = false;
+    int tintTimer = 0;
+    final int TINT_DURATION = 30; // 30 frames = 0.5s at 60fps
+
     public Player() {
         loadSpriteSheets();
         loadFrames();
@@ -90,19 +94,67 @@ public class Player {
             frameCounter = 0;
             if(frameIndex >= currentFrames.length) frameIndex = 0;
         }
+
+        if (tinted) {
+            tintTimer--;
+            if (tintTimer <= 0) {
+                tinted = false;
+                tintTimer = 0;
+            }
+        }
     }
 
     public void draw(Graphics g) {
-        int frameWidth = 48 * 2;
+        int frameWidth  = 48 * 2;
         int frameHeight = 64 * 2;
 
-        g.drawImage(
-            currentFrames[frameIndex],
-            x,
-            y,
-            frameWidth,
-            frameHeight,
-            null
-        );
+        BufferedImage frameToDraw = currentFrames[frameIndex];
+
+        if (tinted) {
+            frameToDraw = applyRedTint(frameToDraw);
+        }
+
+        g.drawImage(frameToDraw, x, y, frameWidth, frameHeight, null);
+    }
+
+    public BufferedImage applyRedTint(BufferedImage frame) {
+
+        int w = frame.getWidth();
+        int h = frame.getHeight();
+
+        BufferedImage tinted = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+
+                int pixel = frame.getRGB(x, y);
+
+                int a = (pixel >> 24) & 0xFF;
+                int r = (pixel >> 16) & 0xFF;
+                int g = (pixel >>  8) & 0xFF;
+                int b = (pixel      ) & 0xFF;
+
+                // Skip fully transparent pixels
+                if (a == 0) {
+                    tinted.setRGB(x, y, pixel);
+                    continue;
+                }
+
+                // Boost red, suppress green and blue
+                r = Math.min(255, r + 120);
+                g = (int)(g * 0.4f);
+                b = (int)(b * 0.4f);
+
+                int newPixel = (a << 24) | (r << 16) | (g << 8) | b;
+                tinted.setRGB(x, y, newPixel);
+            }
+        }
+
+        return tinted;
+    }
+
+    public void triggerTint() {
+        tinted = true;
+        tintTimer = TINT_DURATION;
     }
 }

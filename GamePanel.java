@@ -200,106 +200,92 @@ public class GamePanel extends JPanel implements Runnable {
         int playerWidth = 48 * 2;
         int playerHeight = 64 * 2;
 
-        if(window.left || window.a) {
-
+        if (window.left || window.a) {
             int nextWorldX = player.worldX - speed;
             int nextWorldY = player.worldY;
 
-            if(!isColliding(nextWorldX, nextWorldY)) {
-
-                if (player.x > centerX){
+            if (!isColliding(nextWorldX, nextWorldY)) {
+                if (player.x > centerX) {
                     player.x -= speed;
                     player.worldX -= speed;
-                }
-                else if (bgX == minBgX){
+                } else if (bgX == minBgX) {
                     player.x -= speed;
-                    if(player.x < 0) player.x = 0;
+                    if (player.x < 0) player.x = 0;
                     else player.worldX -= speed;
-                }
-                else{
+                } else {
                     bgX += speed;
                     player.worldX -= speed;
                 }
+            } else {
+                if (!player.tinted) player.triggerTint();
             }
-
-            System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
 
-        if(window.right || window.d) {
+        if (window.right || window.d) {
             int nextWorldX = player.worldX + speed;
             int nextWorldY = player.worldY;
 
-            if(!isColliding(nextWorldX, nextWorldY)) {
-                if(player.x < centerX) {
+            if (!isColliding(nextWorldX, nextWorldY)) {
+                if (player.x < centerX) {
                     player.x += speed;
                     player.worldX += speed;
-                }
-                else if (bgX == maxBgX){
+                } else if (bgX == maxBgX) {
                     player.x += speed;
-                    if(player.x + playerWidth > WIDTH)
-                        player.x = WIDTH - playerWidth;
-                    else
-                        player.worldX += speed;
-                }
-                else{
+                    if (player.x + playerWidth > WIDTH) player.x = WIDTH - playerWidth;
+                    else player.worldX += speed;
+                } else {
                     bgX -= speed;
                     player.worldX += speed;
                 }
-
+            } else {
+                if (!player.tinted) player.triggerTint();
             }
-
-            System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
 
-        if(window.up || window.w) {
-
+        if (window.up || window.w) {
             int nextWorldX = player.worldX;
             int nextWorldY = player.worldY - speed;
 
-            if(!isColliding(nextWorldX, nextWorldY)) {
-                if (player.y > centerY){
+            if (!isColliding(nextWorldX, nextWorldY)) {
+                if (player.y > centerY) {
                     player.y -= speed;
                     player.worldY -= speed;
-                }
-                else if (bgY == maxBgY){
+                } else if (bgY == maxBgY) {
                     player.y -= speed;
-                    if(player.y < 0) player.y = 0;
+                    if (player.y < 0) player.y = 0;
                     else player.worldY -= speed;
-                }
-                else{
+                } else {
                     bgY += speed;
                     player.worldY -= speed;
                 }
+            } else {
+                if (!player.tinted) player.triggerTint();
             }
-
-            System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
 
-        if(window.down || window.s) {
-
+        if (window.down || window.s) {
             int nextWorldX = player.worldX;
             int nextWorldY = player.worldY + speed;
 
-            if(!isColliding(nextWorldX, nextWorldY)) {
-                if(player.y < centerY) {
+            if (!isColliding(nextWorldX, nextWorldY)) {
+                if (player.y < centerY) {
                     player.y += speed;
                     player.worldY += speed;
-                }
-                else if(bgY == minBgY) {
+                } else if (bgY == minBgY) {
                     player.y += speed;
-                    if(player.y + playerHeight > HEIGHT)
-                        player.y = HEIGHT - playerHeight;     
-                    else
-                        player.worldY += speed;        
-                }
-                else {
+                    if (player.y + playerHeight > HEIGHT) player.y = HEIGHT - playerHeight;
+                    else player.worldY += speed;
+                } else {
                     bgY -= speed;
                     player.worldY += speed;
                 }
+            } else {
+                if (!player.tinted) player.triggerTint();
             }
-
-            System.out.println("Player world coordinates: " + player.worldX + ", " + player.worldY);
         }
+
+        // Remove the old separate solid collision loop — no longer needed
+        effectTint = player.tinted;
 
         int px = player.worldX + player.hitboxOffsetX;
         int py = player.worldY + player.hitboxOffsetY;
