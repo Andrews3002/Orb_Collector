@@ -18,6 +18,8 @@ public class Collectable {
     int frameDelay = 10;
 
     boolean collected = false;
+    boolean fading = false;
+    float alpha = 1.0f;
 
     public Collectable(int x, int y) {
         this.x = x;
@@ -71,20 +73,41 @@ public class Collectable {
                 frameIndex = 0;
             }
         }
+
+        if(fading) {
+            alpha -= 0.05f;
+
+            if(alpha <= 0f) {
+                alpha = 0f;
+            }
+        }
     }
 
     public void draw(Graphics g, int bgX, int bgY) {
 
-        if(!collected) {
-            g.drawImage(
-                frames[frameIndex],
-                x + bgX,
-                y + bgY,
-                width,
-                height,
-                null
-            );
-        }
+        if(alpha <= 0f) return;
+
+        java.awt.Graphics2D g2 = (java.awt.Graphics2D) g;
+
+        java.awt.Composite original = g2.getComposite();
+
+        g2.setComposite(
+            java.awt.AlphaComposite.getInstance(
+                java.awt.AlphaComposite.SRC_OVER,
+                alpha
+            )
+        );
+
+        g2.drawImage(
+            frames[frameIndex],
+            x + bgX,
+            y + bgY,
+            width,
+            height,
+            null
+        );
+
+        g2.setComposite(original);
     }
 
     public boolean intersects(int px, int py, int pWidth, int pHeight) {

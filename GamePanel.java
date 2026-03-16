@@ -292,6 +292,7 @@ public class GamePanel extends JPanel implements Runnable {
                 if(c.intersects(px, py, player.hitboxWidth, player.hitboxHeight)) {
 
                     c.collected = true;
+                    c.fading = true;
                     score++;
 
                     System.out.println("Score: " + score);
